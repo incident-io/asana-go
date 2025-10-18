@@ -482,6 +482,32 @@ func (t *Task) CreateSubtask(ctx context.Context, client *Client, task *Task) (*
 	return result, err
 }
 
+// AddTagRequest defines the tag to add to a task
+type AddTagRequest struct {
+	Tag string `json:"tag"` // Required: The tag to add to the task.
+}
+
+// AddTag adds a tag to this task
+func (t *Task) AddTag(ctx context.Context, client *Client, tagID string) error {
+	client.trace("Adding tag %q to task %q", tagID, t.ID)
+
+	err := client.post(ctx, fmt.Sprintf("/tasks/%s/addTag", t.ID), &AddTagRequest{Tag: tagID}, &json.RawMessage{})
+	return err
+}
+
+// RemoveTagRequest defines the tag to remove from a task
+type RemoveTagRequest struct {
+	Tag string `json:"tag"` // Required: The tag to remove from the task.
+}
+
+// RemoveTag removes a tag from this task
+func (t *Task) RemoveTag(ctx context.Context, client *Client, tagID string) error {
+	client.trace("Removing tag %q from task %q", tagID, t.ID)
+
+	err := client.post(ctx, fmt.Sprintf("/tasks/%s/removeTag", t.ID), &RemoveTagRequest{Tag: tagID}, &json.RawMessage{})
+	return err
+}
+
 // QueryTasks returns the compact task records for some filtered set of tasks.
 // Use one or more of the parameters provided to filter the tasks returned.
 // You must specify a project or tag if you do not specify assignee and workspace.
